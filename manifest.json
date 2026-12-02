@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-02T10:17:58Z",
+  "count": 3,
+  "notes": [
+    {
+      "title": "论文精读：Terrain-as-Mimic (arXiv:2611.41517)",
+      "summary": "把地形本身当作“模仿者”：面向多接触物理人形动作模仿的地形-策略双时间尺度协同优化",
+      "path": "notes/locomotion/terrain-as-mimic.html",
+      "category": "人形运动控制",
+      "categorySlug": "locomotion",
+      "tags": [],
+      "arxiv": "2611.41517",
+      "date": "2026-12-02",
+      "readMinutes": 21,
+      "headings": [
+        "1. 研究背景与核心痛点",
+        "2. 双时间尺度协同优化建模",
+        "3. Mimic-T-Gen 系统设计、损失与工程避坑",
+        "4. 核心实验分析：PPO vs WM-BPTT 与雕刻器消融",
+        "5. 规模化数据集 Mimic-T-Data 与下游 SONIC-T",
+        "6. 批判性评价、局限性与研究启发"
+      ]
+    },
+    {
+      "title": "传统控制（经典与现代控制）系统学习指南",
+      "summary": "从物理直觉、频域分析、状态空间 LQR/KF 到约束优化 MPC 与全身控制（含实时 PID 仿真实验室）",
+      "path": "notes/control/classical-control-roadmap.html",
+      "category": "传统与现代控制",
+      "categorySlug": "control",
+      "tags": [],
+      "arxiv": "",
+      "date": "2026-12-02",
+      "readMinutes": 8,
+      "headings": []
+    },
+    {
+      "title": "FMP: Flow-Matching Motion Prior for Humanoid Control — 论文精读笔记",
+      "summary": "基于条件流匹配流形投影的人形机器人动作先验 — 学术精读与数学推导笔记",
+      "path": "notes/locomotion/fmp.html",
+      "category": "人形运动控制",
+      "categorySlug": "locomotion",
+      "tags": [],
+      "arxiv": "",
+      "date": "2026-12-02",
+      "readMinutes": 19,
+      "headings": [
+        "1. 研究动机与范式定位",
+        "2. 预备知识：Flow Matching",
+        "3. FMP 核心方法全解析",
+        "4. 数学推导：FMP 与 SMP 的等价性与本质分野",
+        "5. 实验全景与超参消融洞察",
+        "6. 数据管线、仿真与 G1 零样本部署",
+        "7. 局限性、批判性思考与选型建议"
+      ]
+    }
+  ]
+}

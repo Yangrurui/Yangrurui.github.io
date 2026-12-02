@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>传统控制（经典与现代控制）系统学习指南</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif);
+    color: var(--foreground, #18181b);
+    line-height: 1.55;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .guide-root {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Header summary strip (no banner box, clean inline hierarchy) */
+  .top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+  }
+
+  .top-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--foreground, #18181b);
+  }
+
+  .top-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted-foreground, #71717a);
+  }
+
+  .progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--secondary, #f4f4f5);
+    border: 1px solid var(--border, #e4e4e7);
+    font-size: 12px;
+    color: var(--secondary-foreground, var(--foreground, #18181b));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-bar-mini {
+    width: 64px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border, #e4e4e7);
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary, #2563eb);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Navigation Tabs */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border, #e4e4e7);
+    padding-bottom: 10px;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border, #e4e4e7);
+    background: var(--card, #ffffff);
+    color: var(--muted-foreground, #71717a);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius, 8px);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--foreground, #18181b);
+    border-color: var(--ring, var(--primary, #2563eb));
+  }
+
+  .tab-btn.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Reusable Cards & Grids */
+  .card {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e4e4e7);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--card-foreground, var(--foreground, #18181b));
+  }
+
+  .card h4 {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--card-foreground, var(--foreground, #18181b));
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    background: var(--secondary, #f4f4f5);
+    color: var(--secondary-foreground, var(--foreground, #18181b));
+    border: 1px solid var(--border, #e4e4e7);
+  }
+
+  .badge-primary {
+    background: var(--accent-surface, rgba(37, 99, 235, 0.12));
+    color: var(--primary, #2563eb);
+    border-color: transparent;
+  }
+
+  .badge-success {
+    background: color-mix(in srgb, var(--success, #16a34a) 15%, transparent);
+    color: var(--success, #16a34a);
+    border-color: transparent;
+  }
+
+  .badge-warning {
+    background: var(--warning-surface, rgba(217, 119, 6, 0.14));
+    color: var(--warning, #d97706);
+    border-color: transparent;
+  }
+
+  .badge-info {
+    background: color-mix(in srgb, var(--info, #0284c7) 15%, transparent);
+    color: var(--info, #0284c7);
+    border-color: transparent;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+    .grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Architecture Diagram Box */
+  .flow-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .flow-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .flow-node {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e4e4e7);
+    border-radius: var(--radius, 10px);
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    position: relative;
+  }
+
+  .flow-node:hover {
+    border-color: var(--primary, #2563eb);
+  }
+
+  .flow-node.selected {
+    border-color: var(--primary, #2563eb);
+    box-shadow: 0 0 0 1px var(--primary, #2563eb);
+  }
+
+  .flow-step {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary, #2563eb);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .flow-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foreground, #18181b);
+    margin-bottom: 3px;
+  }
+
+  .flow-time {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #71717a);
+  }
+
+  /* Checklist inside stage detail */
+  .check-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: calc(var(--radius, 8px) - 2px);
+    background: var(--secondary, #f4f4f5);
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .check-item input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--primary, #2563eb);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item.done span {
+    text-decoration: line-through;
+    color: var(--muted-foreground, #71717a);
+  }
+
+  .goal-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 0 calc(var(--radius, 8px) - 2px) calc(var(--radius, 8px) - 2px) 0;
+    background: var(--code-background, #f1f5f9);
+    border-left: 3px solid var(--primary, #2563eb);
+    font-size: 12.5px;
+  }
+
+  .goal-box strong {
+    color: var(--foreground, #18181b);
+  }
+
+  /* MathML styling */
+  .math-block {
+    background: var(--code-background, #f1f5f9);
+    border: 1px solid var(--border, #e4e4e7);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 10px 12px;
+    margin: 8px 0;
+    overflow-x: auto;
+    text-align: center;
+    color: var(--foreground, #18181b);
+    font-size: 14.5px;
+  }
+
+  math {
+    font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
+  }
+
+  /* Simulator styles */
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .preset-btn {
+    appearance: none;
+    border: 1px solid var(--border, #e4e4e7);
+    background: var(--secondary, #f4f4f5);
+    color: var(--secondary-foreground, var(--foreground, #18181b));
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--primary, #2563eb);
+    color: var(--primary, #2563eb);
+  }
+
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .slider-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .slider-val {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    color: var(--primary, #2563eb);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary, #2563eb);
+    cursor: pointer;
+  }
+
+  .metric-card {
+    background: var(--secondary, #f4f4f5);
+    border: 1px solid var(--border, #e4e4e7);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 8px 10px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #71717a);
+  }
+
+  .metric-val {
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    color: var(--foreground, #18181b);
+    margin-top: 2px;
+  }
+
+  .canvas-wrap {
+    width: 100%;
+    position: relative;
+  }
+
+  .sim-canvas {
+    width: 100%;
+    height: 210px;
+    display: block;
+    border-radius: calc(var(--radius, 8px) - 2px);
+    background: var(--code-background, #f1f5f9);
+    border: 1px solid var(--border, #e4e4e7);
+  }
+
+  .sim-canvas-small {
+    width: 100%;
+    height: 150px;
+    display: block;
+    border-radius: calc(var(--radius, 8px) - 2px);
+    background: var(--code-background, #f1f5f9);
+    border: 1px solid var(--border, #e4e4e7);
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #71717a);
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border, #e4e4e7);
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 700;
+    color: var(--muted-foreground, #71717a);
+    background: var(--secondary, #f4f4f5);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    background: var(--code-background, #f1f5f9);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .muted {
+    color: var(--muted-foreground, #71717a);
+    font-size: 12.5px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .project-step {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border, #e4e4e7);
+  }
+
+  .project-step:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pitfall-item {
+    border-left: 3px solid var(--warning, #d97706);
+    padding: 8px 12px;
+    background: var(--secondary, #f4f4f5);
+    border-radius: 0 calc(var(--radius, 8px) - 2px) calc(var(--radius, 8px) - 2px) 0;
+    margin-bottom: 8px;
+  }
+
+  .pitfall-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .pitfall-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .svg-diagram {
+    width: 100%;
+    height: 175px;
+    display: block;
+    background: var(--code-background, #f1f5f9);
+    border: 1px solid var(--border, #e4e4e7);
+    border-radius: calc(var(--radius, 8px) - 2px);
+  }
+</style>
+</head>
+<body>
+<div class="guide-root">
+
+  <div class="top-meta">
+    <div>
+      <h1 class="top-title">传统控制（经典 → 现代 → 机器人控制）学习指南</h1>
+      <p class="top-sub">从物理直觉、频域分析、状态空间 LQR/KF 到约束优化 MPC 与全身控制（含实时 PID 仿真实验室）</p>
+    </div>
+    <div class="progress-pill" title="勾选下方路线图中的知识点自动统计">
+      <span>掌握进度</span>
+      <div class="progress-bar-mini"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <strong id="progressText">0/20</strong>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="roadmap" role="tab" aria-selected="true">1. 五阶段路线图</button>
+    <button class="tab-btn" data-tab="simulator" role="tab" aria-selected="false">2. PID 交互实验室</button>
+    <button class="tab-btn" data-tab="math" role="tab" aria-selected="false">3. 核心公式与 RL 映射</button>
+    <button class="tab-btn" data-tab="resources" role="tab" aria-selected="false">4. 书单与代码实战</button>
+    <button class="tab-btn" data-tab="pitfalls" role="tab" aria-selected="false">5. 避坑与周计划</button>
+  </div>
+
+  <!-- TAB 1: ROADMAP -->
+  <section class="tab-panel active" id="tab-roadmap">
+    <div class="flow-strip" id="stageSelector">
+      <div class="flow-node selected" data-stage="0">
+        <div class="flow-step">Stage 0</div>
+        <div class="flow-name">数学与建模直觉</div>
+        <div class="flow-time">1–2 周 · 地基</div>
+      </div>
+      <div class="flow-node" data-stage="1">
+        <div class="flow-step">Stage 1</div>
+        <div class="flow-name">经典控制与频域</div>
+        <div class="flow-time">2–4 周 · SISO</div>
+      </div>
+      <div class="flow-node" data-stage="2">
+        <div class="flow-step">Stage 2</div>
+        <div class="flow-name">现代控制 LQR/KF</div>
+        <div class="flow-time">2–3 周 · MIMO</div>
+      </div>
+      <div class="flow-node" data-stage="3">
+        <div class="flow-step">Stage 3</div>
+        <div class="flow-name">最优控制与 MPC</div>
+        <div class="flow-time">3–4 周 · 约束优化</div>
+      </div>
+      <div class="flow-node" data-stage="4">
+        <div class="flow-step">Stage 4</div>
+        <div class="flow-name">机器人控制 × RL</div>
+        <div class="flow-time">长期 · 工程落地</div>
+      </div>
+    </div>
+
+    <!-- Active Stage Detail -->
+    <div class="card" id="stageDetailCard"></div>
+
+    <!-- High-level paradigm comparison -->
+    <div class="card">
+      <div class="card-title-row">
+        <h3>一条主线看懂：为什么控制理论分成这几代？</h3>
+        <span class="badge badge-info">全局视角</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>阶段 / 范式</th>
+              <th>核心数学工具</th>
+              <th>适用系统</th>
+              <th>最大优势</th>
+              <th>核心局限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>经典控制</strong><br><span class="muted">PID / 频域</span></td>
+              <td>拉普拉斯变换、传递函数、Bode/Nyquist、根轨迹</td>
+              <td>线性定常单输入单输出 (LTI SISO)</td>
+              <td>不依赖精确模型、物理直觉强、鲁棒裕度清晰、工业界绝对主力</td>
+              <td>难处理多变量强耦合 (MIMO) 与显式状态/输入约束</td>
+            </tr>
+            <tr>
+              <td><strong>现代控制</strong><br><span class="muted">状态空间 / LQR / KF</span></td>
+              <td>线性代数、微分方程、Riccati 方程、最小二乘</td>
+              <td>多输入多输出线性系统 (MIMO)</td>
+              <td>统一状态反馈与状态估计，LQR 天然具备 60° 相位裕度</td>
+              <td>无硬约束处理能力；强非线性系统需不断线性化</td>
+            </tr>
+            <tr>
+              <td><strong>优化控制</strong><br><span class="muted">MPC / iLQR / WBC</span></td>
+              <td>凸优化 (QP)、非线性规划 (NLP)、拉格朗日动力学</td>
+              <td>非线性、带接触/力矩/关节限位约束系统</td>
+              <td>显式处理力矩饱和、摩擦锥、避障等硬约束</td>
+              <td>在线求解算力受限；模型失配时性能退化</td>
+            </tr>
+            <tr>
+              <td><strong>控制 × RL 融合</strong><br><span class="muted">混合架构</span></td>
+              <td>底层 PD/WBC + 高层策略 / 残差控制 / CBF 安全滤波</td>
+              <td>复杂接触、高维感知、不确定环境</td>
+              <td>兼顾学习泛化能力与传统控制的稳定性/安全保证</td>
+              <td>接口设计、Sim2Real 动力学对齐与调参耦合度高</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE PID SIMULATOR -->
+  <section class="tab-panel" id="tab-simulator">
+    <div class="card">
+      <div class="card-title-row">
+        <h3>二阶关节/质量-弹簧-阻尼系统 PID 实时仿真</h3>
+        <span class="badge badge-primary">Δt = 0.005s · RK4 数值积分</span>
+      </div>
+      <p class="muted" style="margin: 0 0 10px;">
+        被控对象：<code>m·ẍ + b·ẋ + k·x = u + d(t)</code>（默认 m=1, b=0.8, k=1.0，t=5s 时加入外部扰动阶跃 d）。拖动滑块观察时域响应、控制力矩与复平面极点移动。
+      </p>
+
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="p_only">纯 P 控制（有静差）</button>
+        <button class="preset-btn" data-preset="crit">良好阻尼 PID（推荐）</button>
+        <button class="preset-btn" data-preset="osc">高 Kp 欠阻尼振荡</button>
+        <button class="preset-btn" data-preset="over">高 Kd 过阻尼迟缓</button>
+        <button class="preset-btn" data-preset="disturb">抗扰动测试（看 I 项）</button>
+        <button class="preset-btn" data-preset="unstable">积分过大失稳</button>
+      </div>
+
+      <div class="slider-grid">
+        <div class="slider-group">
+          <div class="slider-label"><span>比例增益 Kp（刚度/响应速度）</span><span class="slider-val" id="valKp">12.0</span></div>
+          <input type="range" id="slKp" min="0" max="40" step="0.5" value="12">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>积分增益 Ki（消除稳态误差）</span><span class="slider-val" id="valKi">4.0</span></div>
+          <input type="range" id="slKi" min="0" max="25" step="0.5" value="4">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>微分增益 Kd（阻尼/抑制超调）</span><span class="slider-val" id="valKd">5.0</span></div>
+          <input type="range" id="slKd" min="0" max="15" step="0.2" value="5">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>t=5s 外部恒定扰动 d（如重力/负载）</span><span class="slider-val" id="valDist">-2.0</span></div>
+          <input type="range" id="slDist" min="-6" max="6" step="0.5" value="-2">
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 12px;">
+        <div class="metric-card">
+          <div class="metric-label">上升时间 Tr (10%→90%)</div>
+          <div class="metric-val" id="metTr">--</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">超调量 Mp</div>
+          <div class="metric-val" id="metMp">--</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">调节时间 Ts (±2%)</div>
+          <div class="metric-val" id="metTs">--</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">t=10s 稳态误差 |e|</div>
+          <div class="metric-val" id="metEss">--</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="stepCanvas" class="sim-canvas"></canvas>
+      </div>
+      <div class="legend-row">
+        <span><span class="legend-dot" id="dotY"></span>输出位置 x(t)</span>
+        <span><span class="legend-dot" id="dotR"></span>目标参考 r(t)=1.0</span>
+        <span><span class="legend-dot" id="dotD"></span>t=5s 扰动注入时刻</span>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <div>
+          <h4>控制力矩 u(t)（关注执行器饱和风险）</h4>
+          <canvas id="ctrlCanvas" class="sim-canvas-small"></canvas>
+        </div>
+        <div>
+          <h4>闭环特征根（s 复平面极点分布）</h4>
+          <canvas id="poleCanvas" class="sim-canvas-small"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CORE MATH & RL MAPPING -->
+  <section class="tab-panel" id="tab-math">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title-row">
+          <h3>经典控制：二阶标准型 & PID</h3>
+          <span class="badge badge-primary">频域 / 时域</span>
+        </div>
+        <p class="muted" style="margin:0 0 6px;">所有经典控制教材的核心锚点——二阶系统的阻尼比 ζ 与自然频率 ω<sub>n</sub>：</p>
+        <div class="math-block">
+          <math display="block">
+            <mrow>
+              <mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo>
+              <mo>=</mo>
+              <mfrac>
+                <msubsup><mi>ω</mi><mi>n</mi><mn>2</mn></msubsup>
+                <mrow>
+                  <msup><mi>s</mi><mn>2</mn></msup>
+                  <mo>+</mo>
+                  <mn>2</mn><mi>ζ</mi><msub><mi>ω</mi><mi>n</mi></msub><mi>s</mi>
+                  <mo>+</mo>
+                  <msubsup><mi>ω</mi><mi>n</mi><mn>2</mn></msubsup>
+                </mrow>
+              </mfrac>
+            </mrow>
+          </math>
+        </div>
+        <div class="math-block">
+          <math display="block">
+            <mrow>
+              <mi>u</mi><mo>(</mo><mi>t</mi><mo>)</mo>
+              <mo>=</mo>
+              <msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>(</mo><mi>t</mi><mo>)</mo>
+              <mo>+</mo>
+              <msub><mi>K</mi><mi>i</mi></msub>
+              <msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
+              <mi>e</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mspace width="2px"/><mi>d</mi><mi>τ</mi>
+              <mo>+</mo>
+              <msub><mi>K</mi><mi>d</mi></msub>
+              <mfrac><mrow><mi>d</mi><mi>e</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+            </mrow>
+          </math>
+        </div>
+        <p class="muted" style="margin:6px 0 0;">
+          <strong>工程口诀</strong>：极点越靠左，收敛越快；离实轴夹角越小（ζ ≈ 0.7），超调与速度越平衡；极点跑到右半平面（Re(s) &gt; 0）立即发散。Bode 图一般要求<strong>相位裕度 PM ≥ 45°</strong>、<strong>幅值裕度 GM ≥ 6 dB</strong>。
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>现代控制：状态空间 & LQR</h3>
+          <span class="badge badge-success">最优反馈</span>
+        </div>
+        <p class="muted" style="margin:0 0 6px;">多变量线性系统的状态方程与无限时域二次型代价：</p>
+        <div class="math-block">
+          <math display="block">
+            <mrow>
+              <mover><mi>x</mi><mo>˙</mo></mover>
+              <mo>=</mo>
+              <mi>A</mi><mi>x</mi><mo>+</mo><mi>B</mi><mi>u</mi>
+              <mo>,</mo><mspace width="12px"/>
+              <mi>y</mi><mo>=</mo><mi>C</mi><mi>x</mi><mo>+</mo><mi>D</mi><mi>u</mi>
+            </mrow>
+          </math>
+        </div>
+        <div class="math-block">
+          <math display="block">
+            <mrow>
+              <mi>J</mi>
+              <mo>=</mo>
+              <msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup>
+              <mo>(</mo>
+              <msup><mi>x</mi><mi>T</mi></msup><mi>Q</mi><mi>x</mi>
+              <mo>+</mo>
+              <msup><mi>u</mi><mi>T</mi></msup><mi>R</mi><mi>u</mi>
+              <mo>)</mo><mspace width="2px"/><mi>d</mi><mi>t</mi>
+              <mo>,</mo><mspace width="10px"/>
+              <msup><mi>u</mi><mo>*</mo></msup>
+              <mo>=</mo>
+              <mo>−</mo><mi>K</mi><mi>x</mi>
+              <mo>=</mo>
+              <mo>−</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup><mi>P</mi><mi>x</mi>
+            </mrow>
+          </math>
+        </div>
+        <p class="muted" style="margin:6px 0 0;">
+          <strong>对偶美感</strong>：求最优控制增益 K（LQR）与求最优估计增益 L（Kalman Filter）解的是同一个代数 Riccati 方程，前者向后推代价，后者向前推协方差。
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3>s 复平面极点位置 ↔ 时域响应直觉图</h3>
+        <span class="badge badge-info">一张图记住稳定性</span>
+      </div>
+      <svg class="svg-diagram" viewBox="0 0 680 175" xmlns="http://www.w3.org/2000/svg" id="splaneSvg">
+        <!-- Stable / Unstable shading -->
+        <rect x="0" y="0" width="380" height="175" fill="currentColor" opacity="0.03"></rect>
+        <rect x="380" y="0" width="300" height="175" style="fill: var(--destructive, #ef4444);" opacity="0.08"></rect>
+        <!-- Axes -->
+        <line x1="20" y1="88" x2="660" y2="88" stroke="currentColor" opacity="0.35" stroke-width="1.2"/>
+        <line x1="380" y1="12" x2="380" y2="164" stroke="currentColor" opacity="0.45" stroke-width="1.5"/>
+        <text x="635" y="82" font-size="11" fill="currentColor" opacity="0.7">Re(s)</text>
+        <text x="386" y="22" font-size="11" fill="currentColor" opacity="0.7">Im(s)</text>
+        <text x="16" y="22" font-size="11.5" font-weight="700" style="fill: var(--success, #16a34a);">左半平面：稳定收敛 (Re &lt; 0)</text>
+        <text x="394" y="22" font-size="11.5" font-weight="700" style="fill: var(--destructive, #ef4444);">右半平面：发散失稳 (Re &gt; 0)</text>
+
+        <!-- Damping cone lines (zeta = 0.707, 45 deg) -->
+        <line x1="380" y1="88" x2="295" y2="3" style="stroke: var(--primary, #2563eb);" stroke-dasharray="4 3" opacity="0.6"/>
+        <line x1="380" y1="88" x2="295" y2="173" style="stroke: var(--primary, #2563eb);" stroke-dasharray="4 3" opacity="0.6"/>
+        <text x="195" y="34" font-size="10.5" style="fill: var(--primary, #2563eb);">黄金区域 ζ ≈ 0.7</text>
+
+        <!-- Pole 1: Overdamped on real axis -->
+        <text x="120" y="92" font-size="14" font-weight="700" style="fill: var(--info, #0284c7);" text-anchor="middle">×</text>
+        <text x="120" y="112" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle">实轴左侧：无超调单调收敛</text>
+        <path d="M 75 148 Q 95 128 165 126" fill="none" style="stroke: var(--info, #0284c7);" stroke-width="2"/>
+
+        <!-- Pole 2: Underdamped conjugate pair -->
+        <text x="290" y="54" font-size="14" font-weight="700" style="fill: var(--success, #16a34a);" text-anchor="middle">×</text>
+        <text x="290" y="130" font-size="14" font-weight="700" style="fill: var(--success, #16a34a);" text-anchor="middle">×</text>
+        <text x="260" y="148" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle">共轭复极点：衰减振荡</text>
+        <path d="M 218 166 Q 230 148 242 161 T 266 158 T 290 159" fill="none" style="stroke: var(--success, #16a34a);" stroke-width="2"/>
+
+        <!-- Pole 3: Imaginary axis -->
+        <text x="380" y="52" font-size="14" font-weight="700" style="fill: var(--warning, #d97706);" text-anchor="middle">×</text>
+        <text x="380" y="132" font-size="14" font-weight="700" style="fill: var(--warning, #d97706);" text-anchor="middle">×</text>
+        <text x="435" y="148" font-size="10.5" style="fill: var(--warning, #d97706);" text-anchor="middle">虚轴：等幅振荡</text>
+
+        <!-- Pole 4: Unstable RHP -->
+        <text x="530" y="56" font-size="14" font-weight="700" style="fill: var(--destructive, #ef4444);" text-anchor="middle">×</text>
+        <text x="530" y="128" font-size="14" font-weight="700" style="fill: var(--destructive, #ef4444);" text-anchor="middle">×</text>
+        <text x="550" y="148" font-size="10.5" style="fill: var(--destructive, #ef4444);" text-anchor="middle">右半平面：指数发散</text>
+        <path d="M 498 164 Q 510 159 520 167 T 545 154 T 575 169 T 605 142" fill="none" style="stroke: var(--destructive, #ef4444);" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3>传统控制 ↔ 强化学习 (RL) 核心概念对照表</h3>
+        <span class="badge badge-warning">跨领域速通桥</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>强化学习 (RL) 术语</th>
+              <th>传统/最优控制术语</th>
+              <th>数学对象对比</th>
+              <th>本质差异</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>状态 State <code>s_t</code> / 观测 <code>o_t</code></td>
+              <td>状态 <code>x(t)</code> / 测量输出 <code>y(t)</code></td>
+              <td><code>x ∈ ℝⁿ, y = Cx + v</code></td>
+              <td>控制强调可观性与滤波（EKF/UKF），RL 常直接端到端堆叠历史观测</td>
+            </tr>
+            <tr>
+              <td>动作 Action <code>a_t</code></td>
+              <td>控制输入 <code>u(t)</code>（力矩/加速度）</td>
+              <td><code>u ∈ ℝᵐ</code></td>
+              <td>机器人 RL 常输出关节目标位置，底层依然是高频 PD 控制器！</td>
+            </tr>
+            <tr>
+              <td>奖励函数 Reward <code>r(s,a)</code></td>
+              <td>负代价函数 <code>-ℓ(x,u)</code></td>
+              <td><code>xᵀQx + uᵀRu</code></td>
+              <td>控制追求凸二次型/解析可微，RL 可直接优化稀疏或非光滑奖励</td>
+            </tr>
+            <tr>
+              <td>价值函数 <code>V(s)</code></td>
+              <td>最优值函数 / Cost-to-Go</td>
+              <td>LQR 中 <code>V(x) = xᵀPx</code></td>
+              <td>HJB 方程就是连续时间 Bellman 方程；Riccati 是其线性二次特例</td>
+            </tr>
+            <tr>
+              <td>策略 <code>π(a|s)</code></td>
+              <td>反馈控制律 <code>u = -Kx</code> 或 MPC 求解器</td>
+              <td>闭环反馈映射</td>
+              <td>经典控制可严格证明李雅普诺夫稳定性与鲁棒裕度，RL 靠大样本泛化</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RESOURCES & PROJECTS -->
+  <section class="tab-panel" id="tab-resources">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title-row">
+          <h3>精选视频与公开课（少而精）</h3>
+          <span class="badge badge-primary">强烈推荐</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>资源</th><th>主攻阶段</th><th>为什么选它</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DR_CAN (B站/YouTube)</strong></td>
+                <td>Stage 1–3</td>
+                <td>中文区数学推导最透彻：从 PID、状态空间、LQR、Kalman 到 MPC 手推到底。</td>
+              </tr>
+              <tr>
+                <td><strong>Brian Douglas</strong><br><span class="muted">Control Systems Lectures</span></td>
+                <td>Stage 1</td>
+                <td>建立频域、根轨迹、Bode、Nyquist 物理直觉的全球第一人。</td>
+              </tr>
+              <tr>
+                <td><strong>Steve Brunton</strong><br><span class="muted">Control Bootcamp</span></td>
+                <td>Stage 2</td>
+                <td>30 讲短平快串起状态空间、能控能观、LQR、Kalman 与数据驱动控制。</td>
+              </tr>
+              <tr>
+                <td><strong>CMU 16-745</strong><br><span class="muted">Optimal Control (Zac Manchester)</span></td>
+                <td>Stage 3–4</td>
+                <td>机器人最优控制神课：轨迹优化、iLQR、MPC、接触隐式优化，配套代码极佳。</td>
+              </tr>
+              <tr>
+                <td><strong>MIT 6.832</strong><br><span class="muted">Underactuated Robotics (Tedrake)</span></td>
+                <td>Stage 3–4</td>
+                <td>非线性控制、Lyapunov、欠驱动摆/足式机器人，免费在线书 + Drake 仿真。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>经典教材与工具链</h3>
+          <span class="badge badge-info">案头参考</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>教材 / 库</th><th>定位</th><th>阅读策略</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Franklin《Feedback Control》</strong><br>或 <strong>Ogata《现代控制工程》</strong></td>
+                <td>经典控制标准教材</td>
+                <td>不必逐页死啃，查定义与例题；重点读时域响应、Bode 裕度、滞后-超前校正。</td>
+              </tr>
+              <tr>
+                <td><strong>Åström &amp; Murray《Feedback Systems》</strong></td>
+                <td>免费开源经典</td>
+                <td>视角现代、物理建模案例丰富，非常适合自学。</td>
+              </tr>
+              <tr>
+                <td><strong>Lynch &amp; Park《Modern Robotics》</strong></td>
+                <td>机器人动力学与控制</td>
+                <td>旋量理论 + 动力学 + 阻抗/力控，衔接控制与机械臂/人形机器人。</td>
+              </tr>
+              <tr>
+                <td><strong>Python 工具栈</strong></td>
+                <td>日常实验与验证</td>
+                <td><code>python-control</code> + <code>scipy.signal</code> (频域/LQR)、<code>cvxpy</code>/<code>osqp</code>/<code>casadi</code> (MPC)、<code>mujoco</code> + <code>pinocchio</code> (动力学/WBC)。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3>4 个必做手写代码实战（不做仿真等于没学）</h3>
+        <span class="badge badge-success">由浅入深</span>
+      </div>
+      <div class="project-step">
+        <div class="step-num">1</div>
+        <div>
+          <strong>实验 1：单关节电机 PID + 频域分析（50 行 Python）</strong>
+          <div class="muted">手写 RK4 积分模拟带摩擦/负载的二阶系统，分别实现纯 P、PD、PID + 抗积分饱和 (Anti-windup) + 不完全微分滤波，画出阶跃响应和 Bode 图，亲自验证相位滞后如何引发振荡。</div>
+        </div>
+      </div>
+      <div class="project-step">
+        <div class="step-num">2</div>
+        <div>
+          <strong>实验 2：小车倒立摆（Cart-Pole）线性化 + LQR + 卡尔曼滤波</strong>
+          <div class="muted">在直立平衡点对非线性动力学求雅可比线性化得 (A, B)；调用 <code>scipy.linalg.solve_continuous_are</code> 算 LQR 增益 K 稳摆；仅观测位置加高斯噪声，手写离散 Kalman Filter 估计速度并闭环控制。</div>
+        </div>
+      </div>
+      <div class="project-step">
+        <div class="step-num">3</div>
+        <div>
+          <strong>实验 3：带力矩与状态约束的线性 MPC（OSQP / CasADi）</strong>
+          <div class="muted">同样给倒立摆或 2D 质点加“轨道边界 |x| ≤ 1m”和“推力饱和 |u| ≤ 10N”，把有限时域预测写成标准 QP 问题滚动求解，对比 LQR 饱和撞墙 vs MPC 提前减速的本质差异。</div>
+        </div>
+      </div>
+      <div class="project-step">
+        <div class="step-num">4</div>
+        <div>
+          <strong>实验 4：MuJoCo + Pinocchio 机器人动力学控制</strong>
+          <div class="muted">在 MuJoCo 里搭一个 2-DOF 机械臂或单腿模型：依次升级 <strong>纯关节 PD</strong> → <strong>重力补偿 PD+g(q)</strong> → <strong>计算力矩控制 (CTC)</strong> → <strong>操作空间控制 (OSC) / 最小化加速度 QP-WBC</strong>，直观体会“有动力学模型”带来的跟踪精度飞跃。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PITFALLS & WEEKLY PLAN -->
+  <section class="tab-panel" id="tab-pitfalls">
+    <div class="card">
+      <div class="card-title-row">
+        <h3>初学者（尤其是算法 / RL 背景）最容易踩的 6 个坑</h3>
+        <span class="badge badge-warning">避坑清单</span>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">1. 沉迷手算拉普拉斯与根轨迹画图，却没写过一行闭环仿真</div>
+        <div class="muted">手算劳斯表、手绘根轨迹是考试产物。学习重点应放在<strong>极点位置/相位裕度与系统物理表现的直觉映射</strong>，计算全部交给 Python/MATLAB。</div>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">2. 忽略“延迟”与“离散采样周期”的杀伤力</div>
+        <div class="muted">真机控制发散的头号杀手往往不是增益不够，而是通信/传感/滤波带来的纯时间延迟 <code>e^(-τs)</code>，它会随频率线性吃掉相位裕度。</div>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">3. 只看参考跟踪（Step Response），不看抗扰动与执行器饱和</div>
+        <div class="muted">仿真里 Kp 拉到 1000 曲线极漂亮，但力矩峰值早超电机上限，积分项还会引发严重的 <strong>Integrator Windup（积分饱和）</strong> 导致大幅过冲。</div>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">4. 对含噪传感器直接做数值差分算 D 项</div>
+        <div class="muted">微分是高频放大器！工程中永远不要直接用 <code>(e[k]-e[k-1])/dt</code>，必须对测量值或微分项加一阶低通滤波，或用观测器/陀螺仪直接测速度。</div>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">5. 把“经典控制”和“现代控制”割裂成两门互不相干的课</div>
+        <div class="muted">它们是同一枚硬币的两面：LQR 只是状态空间里自动调参的多变量 PD/状态反馈；MPC 是在线滚动求最优轨迹的 LQR 约束升级版。</div>
+      </div>
+      <div class="pitfall-item">
+        <div class="pitfall-title">6. 跳过“建模与系统辨识”，试图靠玄学调参解决一切</div>
+        <div class="muted">理解转动惯量、粘性阻尼、静摩擦、重心偏移和接触反作用力，往往比换一个更高级的控制器算法提升更大。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3>推荐 10 周实战节奏（每周 6–8 小时）</h3>
+        <span class="badge badge-primary">可执行日程</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>周期</th><th>主题</th><th>核心产出（检验标准）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>第 1–2 周</strong></td><td>物理建模 + 微分方程 + 拉普拉斯直觉</td><td>能列出质量-弹簧-阻尼、倒立摆微分方程，看懂 s 平面极点与时域波形关系。</td></tr>
+            <tr><td><strong>第 3–4 周</strong></td><td>PID 实战 + Bode 图与稳定裕度</td><td>完成实验 1：手写带 Anti-windup 与低通微分的 PID，能用相位裕度解释延迟致振。</td></tr>
+            <tr><td><strong>第 5–6 周</strong></td><td>状态空间 + 线性化 + LQR + 卡尔曼滤波</td><td>完成实验 2：Cart-Pole 在含噪传感器下用 LQR + KF 稳定倒立并抗推搡。</td></tr>
+            <tr><td><strong>第 7–8 周</strong></td><td>离散化 + QP 基础 + 线性 MPC</td><td>完成实验 3：用 OSQP/CVXPY 写出带位置与力矩硬约束的滚动时域 MPC。</td></tr>
+            <tr><td><strong>第 9–10 周</strong></td><td>机器人动力学 + 逆动力学 / WBC + CBF 入门</td><td>完成实验 4：在 MuJoCo 中跑通 PD+重力补偿、计算力矩控制与单任务 QP 控制。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  // ===== Stage Data =====
+  const STAGES = [
+    {
+      id: 0,
+      badge: 'Stage 0 · 1–2 周',
+      title: '数学与物理建模直觉（不求大而全，只抓控制必需）',
+      desc: '控制理论的起点不是算法，而是“如何用微分方程描述物理世界的演化”。把下面 4 个工具和物理画面绑定，后面全书都会无比顺畅。',
+      items: [
+        '常微分方程 (ODE) 与一阶/二阶线性系统齐次解、特解的物理含义（指数衰减 vs 振荡）',
+        '拉普拉斯变换核心直觉：把微积分变成代数运算，复数 s = σ + jω 拆解为“衰减率 σ + 振荡频率 ω”',
+        '线性代数核心：矩阵特征值/特征向量 = 线性动力系统的自然模态与衰减速度',
+        '基础物理建模：牛顿-欧拉法 / 拉格朗日方程写出倒立摆、直流电机、弹簧阻尼系统方程'
+      ],
+      mathLabel: '拉普拉斯变换与二阶力学建模：',
+      mathHtml: `<math display="block"><mrow><mi>m</mi><mover><mi>x</mi><mo>¨</mo></mover><mo>+</mo><mi>b</mi><mover><mi>x</mi><mo>˙</mo></mover><mo>+</mo><mi>k</mi><mi>x</mi><mo>=</mo><mi>u</mi><mspace width="12px"/><mo>⇒</mo><mspace width="12px"/><mfrac><mrow><mi>X</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mrow><mi>U</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mi>m</mi><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>s</mi><mo>+</mo><mi>k</mi></mrow></mfrac></mrow></math>`,
+      goal: '过关标准：给你一个单摆、RLC 电路或直流电机，你能写出它的微分方程，并说出改变质量/阻尼/刚度后极点往哪边移动。'
+    },
+    {
+      id: 1,
+      badge: 'Stage 1 · 2–4 周',
+      title: '经典控制理论：PID、时域性能与频域鲁棒性',
+      desc: '工业界 90% 的底层闭环都在这里。核心是建立“时域波形 ↔ 复平面极点 ↔ 频域 Bode 裕度”的三维联动直觉。',
+      items: [
+        '闭环反馈原理：为什么负反馈能抑制模型误差与外部扰动，灵敏度函数 S(s) 与互补灵敏度 T(s)',
+        'PID 三项工程实战：比例刚度、积分消静差与 Anti-windup、微分阻尼与低通滤波',
+        '时域指标：上升时间 Tr、超调量 Mp、调节时间 Ts、稳态误差 ess 与阻尼比 ζ 的关系',
+        '频域核心：Bode 图、Nyquist 判据、穿越频率（带宽）、相位裕度 (PM) 与时间延迟的关系'
+      ],
+      mathLabel: '闭环传递函数与灵敏度权衡 (S + T = 1)：',
+      mathHtml: `<math display="block"><mrow><mi>T</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>C</mi><mo>(</mo><mi>s</mi><mo>)</mo><mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>C</mi><mo>(</mo><mi>s</mi><mo>)</mo><mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mfrac><mo>,</mo><mspace width="14px"/><mi>S</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>C</mi><mo>(</mo><mi>s</mi><mo>)</mo><mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mfrac></mrow></math>`,
+      goal: '过关标准：能在仿真里手写抗饱和 PID，并能看懂 Bode 图说出“带宽太高会放大噪声，相位裕度太小会振荡”。'
+    },
+    {
+      id: 2,
+      badge: 'Stage 2 · 2–3 周',
+      title: '现代控制：状态空间、LQR 最优控制与 Kalman 滤波',
+      desc: '摆脱单输入单输出限制，进入多自由度（如倒立摆、四旋翼、足式机器人）的现代框架。你会发现 LQR 和 Kalman 滤波极其优雅。',
+      items: [
+        '状态空间表达与非线性系统雅可比线性化（围绕平衡点展开为 ẋ = Ax + Bu）',
+        '能控性 (Controllability) 与能观性 (Observability)：系统能否被驱动、内部状态能否被反推',
+        '极点配置与 LQR：用 Q/R 权重权衡跟踪精度与能耗，理解 Riccati 方程与李雅普诺夫稳定性',
+        '状态估计：Luenberger 观测器 → 卡尔曼滤波 (KF) → 扩展卡尔曼滤波 (EKF) 融合 IMU/编码器'
+      ],
+      mathLabel: '连续时间代数 Riccati 方程 (CARE)：',
+      mathHtml: `<math display="block"><mrow><msup><mi>A</mi><mi>T</mi></msup><mi>P</mi><mo>+</mo><mi>P</mi><mi>A</mi><mo>−</mo><mi>P</mi><mi>B</mi><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup><mi>P</mi><mo>+</mo><mi>Q</mi><mo>=</mo><mn>0</mn></mrow></math>`,
+      goal: '过关标准：独立用 Python 实现 Cart-Pole 的线性化 + LQR 稳摆 + 加噪位置观测下的 Kalman Filter 闭环。'
+    },
+    {
+      id: 3,
+      badge: 'Stage 3 · 3–4 周',
+      title: '约束最优控制：离散化、QP、MPC 与轨迹优化',
+      desc: '真实物理系统永远有硬约束（电机最大力矩、关节限位、地面摩擦锥、障碍物）。MPC 是把优化直接放进实时闭环的现代主流范式。',
+      items: [
+        '连续系统离散化：零阶保持 (ZOH)、矩阵指数 e^(AΔt) 与 RK4 离散动力学约束',
+        '凸优化与二次规划 (QP) 基础：目标函数、等式动力学约束、不等式边界约束与 KKT 直觉',
+        '线性 MPC：预测时域 N、滚动优化（只执行第一步 u₀）、终端代价 P 保证稳定性',
+        '非线性轨迹优化入门：Direct Collocation、Single/Multiple Shooting 与 iLQR/DDP 迭代线性二次调节'
+      ],
+      mathLabel: '有限时域 MPC 标准优化形式：',
+      mathHtml: `<math display="block"><mrow><munder><mo>min</mo><msub><mi>u</mi><mrow><mn>0</mn><mo>:</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub></munder><mspace width="4px"/><msubsup><mi>x</mi><mi>N</mi><mi>T</mi></msubsup><mi>P</mi><msub><mi>x</mi><mi>N</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo>(</mo><msubsup><mi>x</mi><mi>k</mi><mi>T</mi></msubsup><mi>Q</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msubsup><mi>u</mi><mi>k</mi><mi>T</mi></msubsup><mi>R</mi><msub><mi>u</mi><mi>k</mi></msub><mo>)</mo><mspace width="10px"/><mtext>s.t.</mtext><mspace width="4px"/><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mi>B</mi><msub><mi>u</mi><mi>k</mi></msub><mo>,</mo><mspace width="4px"/><msub><mi>u</mi><mi>k</mi></msub><mo>∈</mo><mi>𝒰</mi></mrow></math>`,
+      goal: '过关标准：能用 OSQP 或 CasADi 写出一个带控制饱和与位置边界的实时线性 MPC，并调通滚动闭环。'
+    },
+    {
+      id: 4,
+      badge: 'Stage 4 · 进阶实战',
+      title: '机器人动力学控制 & 传统控制 × RL 融合',
+      desc: '面向机械臂、四足与人形机器人的实战层：把拉格朗日动力学、接触力约束与你熟悉的学习策略结合起来。',
+      items: [
+        '刚体多体动力学：质量矩阵 M(q)、科氏力 C(q,q̇)、重力 g(q) 与接触雅可比 Jᵀf（Pinocchio/MuJoCo）',
+        '关节/任务空间控制：重力补偿 PD+g、计算力矩控制 (CTC)、操作空间控制 (OSC) 与阻抗/导纳控制',
+        '全身控制 (WBC)：分层 QP 同时优化质心/躯干/末端跟踪、满足动力学与地面摩擦锥约束',
+        '安全与融合前沿：控制障碍函数 (CBF-QP) 安全滤波、底层高频 PD + RL 残差/参考轨迹生成'
+      ],
+      mathLabel: '浮动基/多体机器人动力学方程：',
+      mathHtml: `<math display="block"><mrow><mi>M</mi><mo>(</mo><mi>q</mi><mo>)</mo><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo>(</mo><mi>q</mi><mo>,</mo><mover><mi>q</mi><mo>˙</mo></mover><mo>)</mo><mover><mi>q</mi><mo>˙</mo></mover><mo>+</mo><mi>g</mi><mo>(</mo><mi>q</mi><mo>)</mo><mo>=</mo><msup><mi>S</mi><mi>T</mi></msup><mi>τ</mi><mo>+</mo><msubsup><mi>J</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>f</mi><mi>c</mi></msub></mrow></math>`,
+      goal: '过关标准：理解为什么人形 RL 策略输出的往往是目标关节角 q_des 再过底层 PD，以及何时应该用 MPC/WBC 或 CBF 兜底。'
+    }
+  ];
+
+  // Checklist state
+  const STORAGE_KEY = 'classical_control_guide_checks_v1';
+  let checkedMap = {};
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) checkedMap = JSON.parse(saved);
+  } catch (e) {}
+
+  function saveChecks() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap)); } catch (e) {}
+  }
+
+  function updateProgress() {
+    const total = STAGES.reduce((acc, s) => acc + s.items.length, 0);
+    let done = 0;
+    STAGES.forEach(s => {
+      s.items.forEach((_, idx) => {
+        if (checkedMap[`${s.id}_${idx}`]) done++;
+      });
+    });
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${done}/${total}`;
+  }
+
+  let activeStage = 0;
+
+  function renderStage(idx) {
+    activeStage = idx;
+    const s = STAGES[idx];
+    document.querySelectorAll('.flow-node').forEach(node => {
+      node.classList.toggle('selected', Number(node.dataset.stage) === idx);
+    });
+
+    const itemsHtml = s.items.map((text, i) => {
+      const key = `${s.id}_${i}`;
+      const isDone = !!checkedMap[key];
+      return `
+        <label class="check-item ${isDone ? 'done' : ''}">
+          <input type="checkbox" data-check-key="${key}" ${isDone ? 'checked' : ''}>
+          <span>${text}</span>
+        </label>
+      `;
+    }).join('');
+
+    const container = document.getElementById('stageDetailCard');
+    container.innerHTML = `
+      <div class="card-title-row">
+        <h3>${s.title}</h3>
+        <span class="badge badge-primary">${s.badge}</span>
+      </div>
+      <p class="muted" style="margin:0 0 8px;">${s.desc}</p>
+      <div class="muted" style="font-size:12px;margin-bottom:4px;">${s.mathLabel}</div>
+      <div class="math-block">${s.mathHtml}</div>
+      <div class="check-list">${itemsHtml}</div>
+      <div class="goal-box"><strong>验收标准：</strong>${s.goal.replace(/^过关标准：/, '')}</div>
+    `;
+
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        const key = e.target.dataset.checkKey;
+        checkedMap[key] = e.target.checked;
+        e.target.closest('.check-item').classList.toggle('done', e.target.checked);
+        saveChecks();
+        updateProgress();
+      });
+    });
+  }
+
+  document.querySelectorAll('.flow-node').forEach(node => {
+    node.addEventListener('click', () => renderStage(Number(node.dataset.stage)));
+  });
+
+  // ===== Tab Switching =====
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'tab-' + target);
+      });
+      if (target === 'simulator') {
+        requestAnimationFrame(runSimulation);
+      }
+    });
+  });
+
+  // ===== Interactive PID Simulator =====
+  const slKp = document.getElementById('slKp');
+  const slKi = document.getElementById('slKi');
+  const slKd = document.getElementById('slKd');
+  const slDist = document.getElementById('slDist');
+
+  const PRESETS = {
+    p_only:   { kp: 12, ki: 0,  kd: 0,   dist: -2.0 },
+    crit:     { kp: 14, ki: 6,  kd: 6.0, dist: -2.0 },
+    osc:      { kp: 32, ki: 4,  kd: 0.8, dist: 0.0  },
+    over:     { kp: 8,  ki: 1,  kd: 12.0, dist: 0.0 },
+    disturb:  { kp: 15, ki: 10, kd: 5.5, dist: -4.5 },
+    unstable: { kp: 6,  ki: 22, kd: 0.4, dist: 0.0  }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      slKp.value = p.kp;
+      slKi.value = p.ki;
+      slKd.value = p.kd;
+      slDist.value = p.dist;
+      runSimulation();
+    });
+  });
+
+  [slKp, slKi, slKd, slDist].forEach(el => el.addEventListener('input', runSimulation));
+
+  function cssVar(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
+  // Solve cubic s^3 + a2 s^2 + a1 s + a0 = 0 (Cardano / numerical Durand-Kerner)
+  function solveCubicRoots(a2, a1, a0) {
+    // Special case Ki = 0 -> s = 0 and quadratic s^2 + a2 s + a1 = 0
+    if (Math.abs(a0) < 1e-9) {
+      const disc = a2 * a2 - 4 * a1;
+      if (disc >= 0) {
+        const sq = Math.sqrt(disc);
+        return [
+          { re: (-a2 + sq) / 2, im: 0 },
+          { re: (-a2 - sq) / 2, im: 0 }
+        ];
+      }
+      const sq = Math.sqrt(-disc);
+      return [
+        { re: -a2 / 2, im: sq / 2 },
+        { re: -a2 / 2, im: -sq / 2 }
+      ];
+    }
+    // Durand-Kerner for cubic
+    let roots = [
+      { re: -1.1, im: 0.3 },
+      { re: -0.5, im: 1.7 },
+      { re: -0.5, im: -1.7 }
+    ];
+    const evalP = (z) => {
+      // z^3 + a2 z^2 + a1 z + a0
+      const z2r = z.re * z.re - z.im * z.im;
+      const z2i = 2 * z.re * z.im;
+      const z3r = z2r * z.re - z2i * z.im;
+      const z3i = z2r * z.im + z2i * z.re;
+      return {
+        re: z3r + a2 * z2r + a1 * z.re + a0,
+        im: z3i + a2 * z2i + a1 * z.im
+      };
+    };
+    const cDiv = (n, d) => {
+      const denom = d.re * d.re + d.im * d.im || 1e-12;
+      return {
+        re: (n.re * d.re + n.im * d.im) / denom,
+        im: (n.im * d.re - n.re * d.im) / denom
+      };
+    };
+    const cMul = (u, v) => ({
+      re: u.re * v.re - u.im * v.im,
+      im: u.re * v.im + u.im * v.re
+    });
+
+    for (let iter = 0; iter < 60; iter++) {
+      for (let i = 0; i < 3; i++) {
+        let denom = { re: 1, im: 0 };
+        for (let j = 0; j < 3; j++) {
+          if (i !== j) {
+            denom = cMul(denom, { re: roots[i].re - roots[j].re, im: roots[i].im - roots[j].im });
+          }
+        }
+        const delta = cDiv(evalP(roots[i]), denom);
+        roots[i] = { re: roots[i].re - delta.re, im: roots[i].im - delta.im };
+      }
+    }
+    return roots;
+  }
+
+  function setupHiDPICanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width));
+    const h = Math.max(120, Math.round(rect.height));
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function runSimulation() {
+    const kp = parseFloat(slKp.value);
+    const ki = parseFloat(slKi.value);
+    const kd = parseFloat(slKd.value);
+    const distAmp = parseFloat(slDist.value);
+
+    document.getElementById('valKp').textContent = kp.toFixed(1);
+    document.getElementById('valKi').textContent = ki.toFixed(1);
+    document.getElementById('valKd').textContent = kd.toFixed(1);
+    document.getElementById('valDist').textContent = distAmp.toFixed(1);
+
+    // Plant: m*x'' + b*x' + k*x = u + d(t)
+    // Controller: u = Kp*(r - x) + Ki*int(r - x) - Kd*x' (derivative on measurement to avoid derivative kick)
+    const m = 1.0, b = 0.8, k = 1.0;
+    const dt = 0.005;
+    const T = 10.0;
+    const steps = Math.round(T / dt);
+    const r = 1.0;
+
+    let x = 0, v = 0, ei = 0;
+    const ts = [], xs = [], us = [];
+    let blown = false;
+
+    const deriv = (state, tNow) => {
+      const [sx, sv, sei] = state;
+      const e = r - sx;
+      const u = kp * e + ki * sei - kd * sv;
+      const d = tNow >= 5.0 ? distAmp : 0.0;
+      const acc = (u + d - b * sv - k * sx) / m;
+      return [sv, acc, e, u];
+    };
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i * dt;
+      const [, , , uNow] = deriv([x, v, ei], t);
+      if (i % 4 === 0) {
+        ts.push(t);
+        xs.push(x);
+        us.push(uNow);
+      }
+      if (Math.abs(x) > 15) {
+        blown = true;
+        break;
+      }
+      // RK4 step
+      const k1 = deriv([x, v, ei], t);
+      const k2 = deriv([x + 0.5*dt*k1[0], v + 0.5*dt*k1[1], ei + 0.5*dt*k1[2]], t + 0.5*dt);
+      const k3 = deriv([x + 0.5*dt*k2[0], v + 0.5*dt*k2[1], ei + 0.5*dt*k2[2]], t + 0.5*dt);
+      const k4 = deriv([x + dt*k3[0], v + dt*k3[1], ei + dt*k3[2]], t + dt);
+
+      x  += (dt / 6) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]);
+      v  += (dt / 6) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]);
+      ei += (dt / 6) * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2]);
+    }
+
+    // Metrics computed on pre-disturbance window [0, 5s] for Tr, Mp, Ts, and final error at t=10s
+    let t10 = null, t90 = null, maxPre = -Infinity, lastOutside = 0;
+    for (let i = 0; i < ts.length; i++) {
+      if (ts[i] > 5.0) break;
+      const val = xs[i];
+      if (t10 === null && val >= 0.1 * r) t10 = ts[i];
+      if (t90 === null && val >= 0.9 * r) t90 = ts[i];
+      if (val > maxPre) maxPre = val;
+      if (Math.abs(val - r) > 0.02 * r) lastOutside = ts[i];
+    }
+
+    const metTr = document.getElementById('metTr');
+    const metMp = document.getElementById('metMp');
+    const metTs = document.getElementById('metTs');
+    const metEss = document.getElementById('metEss');
+
+    if (blown) {
+      metTr.textContent = '失稳发散';
+      metMp.textContent = '> 500%';
+      metTs.textContent = '∞';
+      metEss.textContent = '发散';
+    } else {
+      metTr.textContent = (t10 !== null && t90 !== null) ? (t90 - t10).toFixed(2) + ' s' : '未达 90%';
+      const mp = Math.max(0, (maxPre - r) / r * 100);
+      metMp.textContent = mp.toFixed(1) + ' %';
+      metTs.textContent = lastOutside >= 4.95 ? '> 5.0 s' : lastOutside.toFixed(2) + ' s';
+      const ess = Math.abs(r - xs[xs.length - 1]);
+      metEss.textContent = ess.toFixed(3);
+    }
+
+    // Theme-aware colors
+    const colPrimary = cssVar('--chart-1', '#2563eb');
+    const colRef     = cssVar('--chart-2', '#16a34a');
+    const colWarn    = cssVar('--warning', '#d97706');
+    const colDanger  = cssVar('--destructive', '#ef4444');
+    const colCtrl    = cssVar('--chart-3', '#8b5cf6');
+    const colText    = cssVar('--muted-foreground', '#71717a');
+    const colGrid    = cssVar('--border', '#e4e4e7');
+
+    document.getElementById('dotY').style.background = colPrimary;
+    document.getElementById('dotR').style.background = colRef;
+    document.getElementById('dotD').style.background = colWarn;
+
+    // 1. Draw Step Response
+    drawSeriesCanvas('stepCanvas', ts, xs, {
+      tMax: T,
+      yMin: Math.min(-0.4, Math.min(...xs) - 0.15),
+      yMax: Math.min(3.5, Math.max(1.5, Math.max(...xs) + 0.15)),
+      refY: r,
+      distT: Math.abs(distAmp) > 0.01 ? 5.0 : null,
+      lineColor: blown ? colDanger : colPrimary,
+      refColor: colRef,
+      warnColor: colWarn,
+      textColor: colText,
+      gridColor: colGrid,
+      yLabel: 'x(t)'
+    });
+
+    // 2. Draw Control Effort u(t)
+    const uMinRaw = Math.min(...us), uMaxRaw = Math.max(...us);
+    const uPad = Math.max(2, (uMaxRaw - uMinRaw) * 0.12);
+    drawSeriesCanvas('ctrlCanvas', ts, us, {
+      tMax: T,
+      yMin: Math.max(-60, uMinRaw - uPad),
+      yMax: Math.min(60, uMaxRaw + uPad),
+      refY: 0,
+      distT: Math.abs(distAmp) > 0.01 ? 5.0 : null,
+      lineColor: colCtrl,
+      refColor: colGrid,
+      warnColor: colWarn,
+      textColor: colText,
+      gridColor: colGrid,
+      yLabel: 'u(t)'
+    });
+
+    // 3. Draw Poles
+    // Closed-loop characteristic poly: m*s^3 + (b+Kd)*s^2 + (k+Kp)*s + Ki = 0
+    const roots = solveCubicRoots((b + kd) / m, (k + kp) / m, ki / m);
+    drawPoleCanvas('poleCanvas', roots, {
+      colStable: colRef,
+      colUnstable: colDanger,
+      textColor: colText,
+      gridColor: colGrid
+    });
+  }
+
+  function drawSeriesCanvas(canvasId, ts, ys, opts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 42, padR = 14, padT = 14, padB = 24;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const mapX = t => padL + (t / opts.tMax) * pw;
+    const mapY = y => {
+      const clamped = Math.max(opts.yMin, Math.min(opts.yMax, y));
+      return padT + ph - ((clamped - opts.yMin) / (opts.yMax - opts.yMin || 1)) * ph;
+    };
+
+    // Grid
+    ctx.strokeStyle = opts.gridColor;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = opts.textColor;
+    ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const yv = opts.yMin + (i / yTicks) * (opts.yMax - opts.yMin);
+      const py = mapY(yv);
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(w - padR, py);
+      ctx.stroke();
+      ctx.fillText(yv.toFixed(1), padL - 6, py);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let t = 0; t <= opts.tMax; t += 2) {
+      const px = mapX(t);
+      ctx.beginPath();
+      ctx.moveTo(px, padT);
+      ctx.lineTo(px, h - padB);
+      ctx.stroke();
+      ctx.fillText(t + 's', px, h - padB + 5);
+    }
+
+    // ±2% settling band around refY=1
+    if (opts.refY === 1.0) {
+      const yTop = mapY(1.02), yBot = mapY(0.98);
+      ctx.fillStyle = opts.refColor;
+      ctx.globalAlpha = 0.12;
+      ctx.fillRect(padL, yTop, pw, Math.max(2, yBot - yTop));
+      ctx.globalAlpha = 1;
+    }
+
+    // Reference line
+    ctx.save();
+    ctx.strokeStyle = opts.refColor;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    const ry = mapY(opts.refY);
+    ctx.moveTo(padL, ry);
+    ctx.lineTo(w - padR, ry);
+    ctx.stroke();
+    ctx.restore();
+
+    // Disturbance marker
+    if (opts.distT !== null) {
+      ctx.save();
+      ctx.strokeStyle = opts.warnColor;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.3;
+      const dx = mapX(opts.distT);
+      ctx.beginPath();
+      ctx.moveTo(dx, padT);
+      ctx.lineTo(dx, h - padB);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Data curve
+    ctx.strokeStyle = opts.lineColor;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < ts.length; i++) {
+      const px = mapX(ts[i]);
+      const py = mapY(ys[i]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function drawPoleCanvas(canvasId, roots, opts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 34, padR = 14, padT = 14, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const reMin = -12, reMax = 3;
+    const imMax = 8;
+
+    const mapX = re => padL + ((Math.max(reMin, Math.min(reMax, re)) - reMin) / (reMax - reMin)) * pw;
+    const mapY = im => padT + ph / 2 - (Math.max(-imMax, Math.min(imMax, im)) / imMax) * (ph / 2);
+
+    const x0 = mapX(0);
+    const y0 = mapY(0);
+
+    // Unstable region tint
+    ctx.fillStyle = opts.colUnstable;
+    ctx.globalAlpha = 0.08;
+    ctx.fillRect(x0, padT, (w - padR) - x0, ph);
+    ctx.globalAlpha = 1;
+
+    // Axes
+    ctx.strokeStyle = opts.gridColor;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0);
+    ctx.moveTo(x0, padT); ctx.lineTo(x0, h - padB);
+    ctx.stroke();
+
+    ctx.fillStyle = opts.textColor;
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('Im', x0 + 4, padT + 10);
+    ctx.textAlign = 'right';
+    ctx.fillText('Re', w - padR - 2, y0 - 4);
+    ctx.fillText('0', x0 - 4, h - padB + 12);
+    ctx.fillText('-10', mapX(-10) + 10, h - padB + 12);
+
+    // Plot poles
+    roots.forEach(r => {
+      const px = mapX(r.re);
+      const py = mapY(r.im);
+      const unstable = r.re > 1e-4;
+      ctx.strokeStyle = unstable ? opts.colUnstable : opts.colStable;
+      ctx.lineWidth = 2.2;
+      const sz = 5;
+      ctx.beginPath();
+      ctx.moveTo(px - sz, py - sz); ctx.lineTo(px + sz, py + sz);
+      ctx.moveTo(px + sz, py - sz); ctx.lineTo(px - sz, py + sz);
+      ctx.stroke();
+    });
+
+    const anyUnstable = roots.some(r => r.re > 1e-4);
+    ctx.fillStyle = anyUnstable ? opts.colUnstable : opts.colStable;
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(anyUnstable ? '存在右半平面极点：失稳' : '所有极点在左半平面：稳定', padL + 4, padT + 11);
+  }
+
+  // Initial render
+  renderStage(0);
+  updateProgress();
+  window.addEventListener('resize', () => {
+    if (document.getElementById('tab-simulator').classList.contains('active')) {
+      runSimulation();
+    }
+  });
+})();
+</script>
+</body>
+</html>
